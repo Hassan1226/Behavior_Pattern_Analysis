@@ -27,7 +27,7 @@ Behaviour_Pattern_analysis/
 
 ## Quick Start
 
-Requires **Python 3** (uses the Python standard library only—no external packages required).
+Requires **Python 3** (uses the Python standard library only, No external packages required).
 
 1. **Generate synthetic test data** (optional):
    ```bash

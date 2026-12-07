@@ -81,7 +81,7 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 ![Detailed Flow Diagram](Diagrams/Detailed_flow_diagram.png)
 
 ### Missing Data Handling Flow
-![Missing Data Flow](Diagrams/missing_data_flow.drawio.png)
+![Missing Data Flow](Diagrams/missing_data_flow.png)
 
 ---
 

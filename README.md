@@ -34,7 +34,7 @@ Behaviour_Pattern_analysis/
 
 ## Quick Start
 
-Requires **Python 3** (uses the Python standard library only, No external packages required).
+Requires **Python 3** and the packages listed in requirement.txt.
 
 1. **Download Requirement.txt**:
    ```bash
@@ -54,7 +54,7 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 
 4. **Running Py-Test**:
    ```bash
-   pytest test_analyze_activity.py     
+   pytest Test/test_analyze_activity.py     
    ```
    Automatically checks whether the functions in analyze_activity.py work correctly and produce the expected results.
 

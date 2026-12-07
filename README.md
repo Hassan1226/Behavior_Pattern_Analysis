@@ -11,7 +11,7 @@ Behaviour_Pattern_analysis/
 ├── Code/
 │   ├── analyze_activity.py       # Main script: computes baselines, handles missing values, and flags low-activity episodes
 │   ├── dummy_data_generator.py   # Generates synthetic feeding activity datasets with configurable noise and gaps
-|   ├── plot.py                       # A small plot of the activity score with highlighted periods
+|   ├── plot.py                   # A small plot of the activity score with highlighted periods
 │   └── delete_csv.py             # Utility script to remove .csv files for quick workspace cleanup
 ├── Csv_Files/
 │   ├── dummy_data.csv            # Sample synthetic input dataset
@@ -19,7 +19,7 @@ Behaviour_Pattern_analysis/
 ├── Diagrams/
 │   ├── Basic_Flow_Diagram.png        # High-level overview of the detection pipeline
 │   ├── Detailed_flow_diagram.png     # Step-by-step logic for baseline, threshold, and episode tracking
-│   └── missing_data_flow.png  # Decision flow for handling missing or incomplete sensor readings
+│   └── missing_data_flow.png         # Decision flow for handling missing or incomplete sensor readings
 ├── Test/
 │   ├── Test_analyize_activity.py     # Test-Run for the code
 │   └── test_report.html              # Html-Test Report for the runned tests

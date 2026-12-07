@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 INPUT_FILE = "dummy_data.csv"  # Input CSV file containing the feeding activity data
 OUTPUT_FILE = "flagged_episodes.csv" # Output CSV file to save the flagged episodes
 BASELINE_START = "2026-11-18 08:00" # Start time of the baseline period
-BASELINE_END = "2026-11-18 09:00" # End time of the baseline period
+BASELINE_END = "2026-11-18 10:00" # End time of the baseline period
 LOW_ACTIVITY_FACTOR = 0.5 # Factor to determine low activity
 MIN_DURATION_MINUTES = 60 # Minimum duration of an episode in minutes
 EXPECTED_INTERVAL_MINUTES = 60 # Expected interval between readings in minutes
@@ -15,25 +15,6 @@ TIME_FORMAT = "%Y-%m-%d %H:%M"  #Format for parsing timestamps year-month-day ho
 
 
 # Reading CSV File 
-def read_data(filename):
-    rows = []
-    # Read the CSV file and parse the data
-    with open(filename, "r", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-
-        for row in reader:
-            row["timestamp"] = datetime.strptime(row["timestamp"], TIME_FORMAT)
-            score = row["feeding_activity_score"]
-            if score == "":
-                row["feeding_activity_score"] = None
-            else:
-                row["feeding_activity_score"] = float(score)
-            row["feed_available"] = row["feed_available"].lower() == "true"
-            row["baseline_period"] = row["baseline_period"].lower() == "true"
-            # Add the row to the list of rows
-            rows.append(row)
-    return rows
-
 def read_data(filename):
     rows = []
     skipped_rows = 0     # Count of rows skipped due to missing important information

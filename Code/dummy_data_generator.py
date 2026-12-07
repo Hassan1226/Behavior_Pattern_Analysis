@@ -5,7 +5,7 @@ import random
 from datetime import datetime, timedelta
 
 # ---- Settings---------#
-OUTPUT_FILE = "dummy_data.csv"
+OUTPUT_FILE = "Csv_Files/dummy_data.csv"
 START = datetime(2026, 11, 18, 8, 0)
 INTERVAL_MIN = 60               # minutes between readings (you can change this to 30 or 15 for more frequent readings)
 N_SLOTS = 50                    # time slots  rows = N_SLOTS * len(HORSES)

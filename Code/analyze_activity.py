@@ -2,8 +2,8 @@ import csv
 from datetime import datetime, timedelta
 
 # ---------------- SETTINGS ----------------#
-INPUT_FILE = "dummy_data.csv"  # Input CSV file containing the feeding activity data
-OUTPUT_FILE = "flagged_episodes.csv" # Output CSV file to save the flagged episodes
+INPUT_FILE = "Csv_Files/dummy_data.csv"  # Input CSV file containing the feeding activity data
+OUTPUT_FILE = "Csv_Files/flagged_episodes.csv" # Output CSV file to save the flagged episodes
 BASELINE_START = "2026-11-18 08:00" # Start time of the baseline period
 BASELINE_END = "2026-11-18 10:00" # End time of the baseline period
 LOW_ACTIVITY_FACTOR = 0.5 # Factor to determine low activity

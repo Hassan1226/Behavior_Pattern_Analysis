@@ -18,7 +18,7 @@ Behaviour_Pattern_analysis/
 ├── Diagrams/
 │   ├── Basic_Flow_Diagram.png        # High-level overview of the detection pipeline
 │   ├── Detailed_flow_diagram.png     # Step-by-step logic for baseline, threshold, and episode tracking
-│   └── missing_data_flow.drawio.png  # Decision flow for handling missing or incomplete sensor readings
+│   └── missing_data_flow.png  # Decision flow for handling missing or incomplete sensor readings
 ├── Test/
 │   ├── Test_analyize_activity.py     # Test-Run for the code
 │   └── test_report.html              # Html-Test Report for the runned tests

@@ -38,7 +38,7 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 
 1. **Download Requirement.txt**:
    ```bash
-   python requirement.txt
+   pip install -r requirement.txt
    ```
 
 2. **Generate synthetic test data** (optional):
@@ -62,7 +62,7 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 
 ## How It Works
 
-1. **Baseline Calculation:** Averages `feeding_activity_score` per horse across valid rows marked `baseline_period=true` within the baseline window (`08:00` – `09:00`), requiring at least `2` valid readings.
+1. **Baseline Calculation:** Averages `feeding_activity_score` per horse across valid rows marked `baseline_period=true` within the baseline window (`08:00` – `10:00`), requiring at least `2` valid readings.
 2. **Thresholding:** Sets each horse's low-activity threshold to **50%** (`LOW_ACTIVITY_FACTOR = 0.5`) of its individual baseline average.
 3. **Episode Detection:** Flags consecutive readings below the threshold **only when feed is available** (`feed_available=true`) and the episode lasts at least **60 minutes** (`MIN_DURATION_MINUTES`).
 4. **Missing Data Handling:** Skips rows missing `timestamp` or `horse_id`. Inside an active episode, up to `1` consecutive missing score/feed reading is tolerated without breaking the episode, provided the time gap stays within `120` minutes (`EXPECTED_INTERVAL_MINUTES * (MAX_MISSING_ROWS + 1)`).

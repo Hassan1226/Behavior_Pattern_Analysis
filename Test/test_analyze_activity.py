@@ -117,11 +117,14 @@ def test_baseline_window():
     rows = [
         make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True),
         make_row("Horse_A", "2026-11-18 09:00", 0.8, True, True),
-        # This row is after BASELINE_END so it should not count
-        make_row("Horse_A", "2026-11-18 10:00", 0.1, True, True)
+        # 10:00 is included in the baseline window
+        make_row("Horse_A", "2026-11-18 10:00", 0.1, True, True),
+        # 11:00 is outside the baseline window
+        make_row("Horse_A", "2026-11-18 11:00", 0.9, True, True)
     ]
     baselines = analyze_activity.calculate_baselines(rows)
-    assert round(baselines["Horse_A"], 2) == 0.8
+    # 0.57 is the average of the baseline scores (0.8, 0.8, 0.1) within the window (08:00 - 10:00)
+    assert round(baselines["Horse_A"], 2) == 0.57
 
 
 # Missing scores should not count in the baseline

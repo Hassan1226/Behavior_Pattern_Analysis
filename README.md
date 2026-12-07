@@ -52,6 +52,12 @@ Requires **Python 3** and the packages listed in requirement.txt.
    ```
    *(Note: Ensure `INPUT_FILE` and `OUTPUT_FILE` paths in the scripts point to `Csv_Files/` if running from the root directory.)*
 
+4. **Additionl Feature of Plotting Values**:
+   ```bash
+   python Code/plot.py  
+   ```
+   A small plot of the activity score with highlighted periods such as feeding activities with flagged low activity episodes.
+   
 4. **Running Py-Test**:
    ```bash
    pytest Test/test_analyze_activity.py     

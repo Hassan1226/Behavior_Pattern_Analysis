@@ -19,23 +19,23 @@ MISSING_SEED = 4                # separate seed so missing values do not change 
 HORSES = {
     "Horse_A": {
         "mean": 0.74, "sd": 0.06, "low": (0.10, 0.15), # mean, standard deviation, low activity range
-        "no_feed": (4, 8),        # no feed period (10:00 - 11:30) (recovers one slot later)
-        "low_activity": (4, 8),   #low activity period (10:00 - 11:30) (recovers one slot later)
+        "no_feed": (4, 8),        # no feed period (12:00 - 15:00) (recovers one slot later)
+        "low_activity": (4, 8),   #low activity period (12:00 - 15:00) (recovers one slot later)
     },
     "Horse_B": {
         "mean": 0.83, "sd": 0.07, "low": (0.15, 0.22), # mean, standard deviation, low activity range
         "no_feed": None,          # no feed period (None means feed is always available)
-        "low_activity": (4, 9),   # 10:00 - 12:00 (recovers one slot later)
+        "low_activity": (4, 9),   # 12:00 - 16:00 (recovers one slot later)
     },
     "Horse_C": {
         "mean": 0.78, "sd": 0.06, "low": (0.10, 0.18), # mean, standard deviation, low activity range
         "no_feed": None,          # no feed period (None means feed is always available)
-        "low_activity": (15, 19), # 17:00 - 20:00 (recovers one slot later)
+        "low_activity": (15, 19), # 23:00 - 02:00 (recovers one slot later)
     },
     "Horse_D": {
         "mean": 0.70, "sd": 0.05, "low": (0.08, 0.16), # mean, standard deviation, low activity range
         "no_feed": None,          # no feed period (None means feed is always available)
-        "low_activity": (28, 32), # 00:00 - 04:00 (recovers one slot later)
+        "low_activity": (28, 32), # 12:00 - 15:00 (recovers one slot later)
     },
 }
 

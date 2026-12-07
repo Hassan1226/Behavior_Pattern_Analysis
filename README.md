@@ -52,7 +52,19 @@ Requires **Python 3** (uses the Python standard library only, No external packag
    ```
    *(Note: Ensure `INPUT_FILE` and `OUTPUT_FILE` paths in the scripts point to `Csv_Files/` if running from the root directory.)*
 
-4. **Clean up generated CSV files** (optional):
+4. **Running Py-Test**:
+   ```bash
+   pytest test_analyze_activity.py     
+   ```
+   Automatically checks whether the functions in analyze_activity.py work correctly and produce the expected results.
+
+5. **Pytest html Report** (optional):
+   ```bash
+   pytest test_analyze_activity.py --html=test_report.html --self-contained-html
+   ```
+   Runs our `py-tests` and generates a self-contained HTML report showing which tests passed or failed.
+
+6. **Clean up generated CSV files** (optional):
    ```bash
    python Code/delete_csv.py
    ```

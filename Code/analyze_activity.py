@@ -128,6 +128,12 @@ def find_episodes(rows, baselines):
         # Check each feeding record
         for row in horse_rows:
             score = row["feeding_activity_score"]
+            # If feed is known to be unavailable, finish the current episode
+            if row["feed_available"] is False:
+                if current_episode:
+                    save_episode(current_episode, horse, flagged_episodes)
+                    current_episode = []
+                continue
             # Missing value inside an episode, so ignore this row and keep the episode going
             if current_episode and (score is None or (score < threshold and row["feed_available"] is None)):
                 continue

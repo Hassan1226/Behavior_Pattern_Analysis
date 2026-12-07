@@ -103,7 +103,7 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 | :--- | :--- | :--- |
 | `INPUT_FILE` | `"Csv_Files/dummy_data.csv"` | Path to input CSV dataset |
 | `OUTPUT_FILE` | `"Csv_Files/flagged_episodes.csv"` | Path to output CSV results |
-| `BASELINE_START` / `BASELINE_END` | `"2026-11-18 08:00"` – `"09:00"` | Time window used to compute individual baselines |
+| `BASELINE_START` / `BASELINE_END` | `"2026-11-18 08:00"` – `"10:00"` | Time window used to compute individual baselines |
 | `LOW_ACTIVITY_FACTOR` | `0.5` | Fraction of baseline below which activity is considered low |
 | `MIN_DURATION_MINUTES` | `60` | Minimum episode duration required to flag an episode |
 | `EXPECTED_INTERVAL_MINUTES` | `60` | Expected sampling interval between readings |

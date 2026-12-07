@@ -19,7 +19,14 @@ Behaviour_Pattern_analysis/
 │   ├── Basic_Flow_Diagram.png        # High-level overview of the detection pipeline
 │   ├── Detailed_flow_diagram.png     # Step-by-step logic for baseline, threshold, and episode tracking
 │   └── missing_data_flow.drawio.png  # Decision flow for handling missing or incomplete sensor readings
+├── Test/
+│   ├── Test_analyize_activity.py     # Test-Run for the code
+│   └── test_report.html              # Html-Test Report for the runned tests
+├── Plots/
+│   ├── plot.py                       # A small plot of the activity score with highlighted periods
+│   └── activity_plot.png             # Activity plots of diifferent feeding activities of the horses with flagged activity score 
 ├── .gitignore
+├── Requirement.txt
 └── README.md
 ```
 
@@ -29,18 +36,23 @@ Behaviour_Pattern_analysis/
 
 Requires **Python 3** (uses the Python standard library only, No external packages required).
 
-1. **Generate synthetic test data** (optional):
+1. **Download Requirement.txt**:
+   ```bash
+   python requirement.txt
+   ```
+
+2. **Generate synthetic test data** (optional):
    ```bash
    python Code/dummy_data_generator.py
    ```
 
-2. **Run the activity analysis**:
+3. **Run the activity analysis**:
    ```bash
    python Code/analyze_activity.py
    ```
    *(Note: Ensure `INPUT_FILE` and `OUTPUT_FILE` paths in the scripts point to `Csv_Files/` if running from the root directory.)*
 
-3. **Clean up generated CSV files** (optional):
+4. **Clean up generated CSV files** (optional):
    ```bash
    python Code/delete_csv.py
    ```
@@ -57,7 +69,10 @@ Requires **Python 3** (uses the Python standard library only, No external packag
 
 ---
 
-## Flow Diagrams
+## Flow Diagrams And Plot
+
+### Activity Plot
+![Activity Plot](Plots/activity_plot.png)
 
 ### Basic Flow Diagram
 ![Basic Flow Diagram](Diagrams/Basic_Flow_Diagram.png)

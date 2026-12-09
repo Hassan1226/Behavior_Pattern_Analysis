@@ -135,6 +135,7 @@ def calculate_baselines(rows):
 
 
 
+
 # Finding Low Activity Episodes
 def find_episodes(rows, baselines):
     flagged_episodes = []
@@ -156,6 +157,7 @@ def find_episodes(rows, baselines):
         # Calculating the low activity threshold
         threshold = baselines[horse] * LOW_ACTIVITY_FACTOR
         current_episode = []
+        missing_rows = 0
         # Check each feeding record
         for row in horse_rows:
             score = row["feeding_activity_score"]
@@ -165,9 +167,20 @@ def find_episodes(rows, baselines):
                     save_episode(current_episode, horse, flagged_episodes)
                     current_episode = []
                 continue
-            # Ignore missing readings without treating them as inactivity
+         # Handle missing readings
             if score is None or row["feed_available"] is None:
+                missing_rows += 1
+
+                # End the episode if too many readings are missing
+                if missing_rows > MAX_MISSING_ROWS:
+                    if current_episode:
+                        save_episode(current_episode, horse, flagged_episodes)
+                        current_episode = []
+
                 continue
+            # Reset missing counter when a valid reading is found
+            missing_rows = 0
+            
             # Check if the current record indicates low activity
             if (score is not None and score < threshold and row["feed_available"]):
                 is_low_activity = True
@@ -207,6 +220,7 @@ def find_episodes(rows, baselines):
                 flagged_episodes
             )
     return flagged_episodes
+
 
 
 

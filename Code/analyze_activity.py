@@ -164,8 +164,9 @@ def find_episodes(rows, baselines):
                 if current_episode:
                     save_episode(current_episode, horse, flagged_episodes)
                     current_episode = []
+                missing_rows = 0
                 continue
-         # Handle missing readings
+            # Handle missing readings
             if score is None or row["feed_available"] is None:
                 missing_rows += 1
 

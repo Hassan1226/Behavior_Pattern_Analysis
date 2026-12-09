@@ -1,3 +1,4 @@
+import math
 import csv
 from datetime import datetime, timedelta
 
@@ -13,46 +14,74 @@ MAX_MISSING_ROWS = 1  # how many missing readings in a row can be ignored inside
 MIN_BASELINE_ROWS = 2  # minimum number of valid baseline rows needed for a horse
 TIME_FORMAT = "%Y-%m-%d %H:%M"  #Format for parsing timestamps year-month-day hour:minute
 
-
-# Reading CSV File 
+# Reading CSV File
 def read_data(filename):
     rows = []
-    skipped_rows = 0     # Count of rows skipped due to missing important information
-    missing_scores = 0   # Count of rows with missing feeding activity scores
-    missing_feed = 0     # Count of rows with missing feed availability information
-    missing_baseline = 0 # Count of rows with missing baseline period information
+
+    # Counters for missing or skipped data
+    skipped_rows = 0
+    missing_scores = 0
+    missing_feed = 0
+    missing_baseline = 0
 
     with open(filename, "r", newline="", encoding="utf-8") as file:
+
         # Read the CSV file and parse the data
         reader = csv.DictReader(file)
+
+        # Check if all required columns are available
+        required_columns = [
+            "timestamp", "horse_id", "feeding_activity_score",
+            "feed_available", "baseline_period"
+        ]
+
+        if not reader.fieldnames or not all(
+            column in reader.fieldnames for column in required_columns
+        ):
+            raise ValueError("CSV file is missing required columns.")
+
         for row in reader:
 
-            # Check important information
+            # Skip rows with missing timestamp or horse ID
             if not row["timestamp"] or not row["horse_id"]:
                 skipped_rows += 1
                 continue
 
-            # Handle missing activity score
+            # Handle missing activity scores
             if row["feeding_activity_score"].strip() == "":
                 score = None
                 missing_scores += 1
             else:
+                # Convert activity score into a number
                 score = float(row["feeding_activity_score"])
 
-            # Handle missing feed information
+                # Check that the activity score is between 0 and 1
+                if not 0 <= score <= 1:
+                    raise ValueError("Activity score must be between 0 and 1.")
+
+            # Handle missing feed availability information
             if row["feed_available"].strip() == "":
                 feed = None
                 missing_feed += 1
-            else:
-                feed = row["feed_available"].lower() == "true"
 
-            # Handle missing baseline information
+            # Accept only true or false as valid values
+            elif row["feed_available"].strip().lower() in ["true", "false"]:
+                feed = row["feed_available"].strip().lower() == "true"
+            else:
+                raise ValueError("Invalid feed_available value.")
+
+            # Handle missing baseline period information
             if row["baseline_period"].strip() == "":
                 baseline = None
                 missing_baseline += 1
-            else:
-                baseline = row["baseline_period"].lower() == "true"
 
+            # Accept only true or false as valid values
+            elif row["baseline_period"].strip().lower() in ["true", "false"]:
+                baseline = row["baseline_period"].strip().lower() == "true"
+            else:
+                raise ValueError("Invalid baseline_period value.")
+
+            # Convert timestamp and store all values in a dictionary
             rows.append({
                 "timestamp": datetime.strptime(
                     row["timestamp"], TIME_FORMAT
@@ -63,11 +92,13 @@ def read_data(filename):
                 "baseline_period": baseline
             })
 
+    # Print a summary of missing and skipped data
     print("Skipped rows:", skipped_rows)
     print("Missing scores:", missing_scores)
     print("Missing feed values:", missing_feed)
     print("Missing baseline values:", missing_baseline)
 
+    # Return all processed rows
     return rows
 
 

@@ -3,8 +3,8 @@ import csv
 from datetime import datetime, timedelta
 
 # ---------------- SETTINGS ----------------#
-INPUT_FILE = "Csv_Files/dummy_data.csv"  # Input CSV file containing the feeding activity data
-OUTPUT_FILE = "Csv_Files/flagged_episodes.csv" # Output CSV file to save the flagged episodes
+INPUT_FILE = "dummy_data.csv"  # Input CSV file containing the feeding activity data
+OUTPUT_FILE = "flagged_episodes.csv" # Output CSV file to save the flagged episodes
 BASELINE_START = "2026-11-18 08:00" # Start time of the baseline period
 BASELINE_END = "2026-11-18 10:00" # End time of the baseline period
 LOW_ACTIVITY_FACTOR = 0.5 # Factor to determine low activity
@@ -13,6 +13,8 @@ EXPECTED_INTERVAL_MINUTES = 60 # Expected interval between readings in minutes
 MAX_MISSING_ROWS = 1  # how many missing readings in a row can be ignored inside an episode
 MIN_BASELINE_ROWS = 2  # minimum number of valid baseline rows needed for a horse
 TIME_FORMAT = "%Y-%m-%d %H:%M"  #Format for parsing timestamps year-month-day hour:minute
+
+
 
 # Reading CSV File
 def read_data(filename):
@@ -134,40 +136,61 @@ def calculate_baselines(rows):
     return baselines
 
 
+
+
 # Finding Low Activity Episodes
 def find_episodes(rows, baselines):
     flagged_episodes = []
+
     # Get all horse IDs
     horses = set()
     for row in rows:
         horses.add(row["horse_id"])
+
     # Check each horse
     for horse in horses:
         if horse not in baselines:
             continue
+
         # Get records belonging to this horse
         horse_rows = []
         for row in rows:
             if row["horse_id"] == horse:
                 horse_rows.append(row)
+
         # Sorting records by time
-        horse_rows.sort(key=lambda row: row["timestamp"]) # lambda function to sort by timestamp
+        horse_rows.sort(key=lambda row: row["timestamp"])
+
         # Calculating the low activity threshold
         threshold = baselines[horse] * LOW_ACTIVITY_FACTOR
+
         current_episode = []
         missing_rows = 0
+
         # Check each feeding record
         for row in horse_rows:
             score = row["feeding_activity_score"]
+
             # If feed is known to be unavailable, finish the current episode
             if row["feed_available"] is False:
                 if current_episode:
                     save_episode(current_episode, horse, flagged_episodes)
                     current_episode = []
+
                 missing_rows = 0
                 continue
-            # Handle missing readings
-            if score is None or row["feed_available"] is None:
+
+            # Handle unknown feed availability
+            if row["feed_available"] is None:
+                if current_episode:
+                    save_episode(current_episode, horse, flagged_episodes)
+                    current_episode = []
+
+                missing_rows = 0
+                continue
+
+            # Handle missing activity scores
+            if score is None:
                 missing_rows += 1
 
                 # End the episode if too many readings are missing
@@ -177,11 +200,12 @@ def find_episodes(rows, baselines):
                         current_episode = []
 
                 continue
+
             # Reset missing counter when a valid reading is found
             missing_rows = 0
-            
+
             # Check if the current record indicates low activity
-            if (score is not None and score < threshold and row["feed_available"]):
+            if score < threshold:
                 is_low_activity = True
             else:
                 is_low_activity = False
@@ -189,8 +213,9 @@ def find_episodes(rows, baselines):
             # If activity is normal, finish the current episode
             if not is_low_activity:
                 if current_episode:
-                    save_episode(current_episode,horse,flagged_episodes)
+                    save_episode(current_episode, horse, flagged_episodes)
                     current_episode = []
+
                 continue
 
             # Check the time difference
@@ -198,7 +223,11 @@ def find_episodes(rows, baselines):
                 previous_time = current_episode[-1]["timestamp"]
                 current_time = row["timestamp"]
                 time_gap = current_time - previous_time
-                expected_gap = timedelta(minutes=EXPECTED_INTERVAL_MINUTES * (MAX_MISSING_ROWS + 1))
+
+                expected_gap = timedelta(
+                    minutes=EXPECTED_INTERVAL_MINUTES * (MAX_MISSING_ROWS + 1)
+                )
+
                 # If the time gap is too big, start a new episode
                 if time_gap > expected_gap:
                     save_episode(
@@ -207,9 +236,10 @@ def find_episodes(rows, baselines):
                         flagged_episodes
                     )
                     current_episode = []
-            
+
             # Add current record to episode
             current_episode.append(row)
+
         # Save the last episode
         if current_episode:
             save_episode(
@@ -217,6 +247,7 @@ def find_episodes(rows, baselines):
                 horse,
                 flagged_episodes
             )
+
     return flagged_episodes
 
 

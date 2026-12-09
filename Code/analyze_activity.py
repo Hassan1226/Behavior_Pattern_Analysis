@@ -165,8 +165,8 @@ def find_episodes(rows, baselines):
                     save_episode(current_episode, horse, flagged_episodes)
                     current_episode = []
                 continue
-            # Missing value inside an episode, so ignore this row and keep the episode going
-            if current_episode and (score is None or (score < threshold and row["feed_available"] is None)):
+            # Ignore missing readings without treating them as inactivity
+            if score is None or row["feed_available"] is None:
                 continue
             # Check if the current record indicates low activity
             if (score is not None and score < threshold and row["feed_available"]):

@@ -134,8 +134,6 @@ def calculate_baselines(rows):
     return baselines
 
 
-
-
 # Finding Low Activity Episodes
 def find_episodes(rows, baselines):
     flagged_episodes = []
@@ -200,7 +198,6 @@ def find_episodes(rows, baselines):
                 current_time = row["timestamp"]
                 time_gap = current_time - previous_time
                 expected_gap = timedelta(minutes=EXPECTED_INTERVAL_MINUTES * (MAX_MISSING_ROWS + 1))
-
                 # If the time gap is too big, start a new episode
                 if time_gap > expected_gap:
                     save_episode(
@@ -220,7 +217,6 @@ def find_episodes(rows, baselines):
                 flagged_episodes
             )
     return flagged_episodes
-
 
 
 

@@ -126,7 +126,7 @@ The plot provides a visual representation of activity scores and highlighted low
 Execute the test suite:
 
 ```bash
-pytest Code/Test_analyize_activity.py
+pytest Code/test_analyze_activity.py
 ```
 
 The tests check the analysis functions and verify expected behaviour.
@@ -137,7 +137,7 @@ If the test file is renamed to `test_analyze_activity.py`, use that filename in 
 
 ```bash
 cd Code
-pytest Test_analyize_activity.py --html=Test/test_report.html --self-contained-html
+pytest test_analyze_activity.py --html=Test/test_report.html --self-contained-html
 ```
 
 This generates an HTML report showing which tests passed or failed.

@@ -341,20 +341,22 @@ These values can be adjusted depending on the dataset and analysis requirements.
 ## 11. Testing and Synthetic Data
 
 The project uses synthetic datasets to demonstrate different behaviour scenarios.
-
+These may include:
+## Synthetic Data and Testing
+The project uses synthetic datasets to demonstrate different behaviour scenarios.
 These may include:
 
 - Normal variations in feeding-related activity.
 - Low activity while feed is unavailable.
 - Low activity while feed is available.
-- Missing activity readings.
+- Short low activity periods that are too brief to be flagged.
+- Missing activity readings and incomplete data rows.
 - Different individual baselines for multiple horses.
 
 Synthetic data allows the detection logic to be tested under controlled conditions.
-
 The results demonstrate whether the program follows its configured rules. They do not establish real-world detection accuracy.
 
-Automated tests are included to check the behaviour of the analysis functions and verify expected results.
+Automated tests are included to check the main parts of the program: reading the data, calculating baselines, finding low activity episodes, and saving the results. Each test checks that the expected result is produced for the scenarios above.
 
 ---
 

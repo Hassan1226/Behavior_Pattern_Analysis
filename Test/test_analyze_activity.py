@@ -45,10 +45,10 @@ def write_test_csv(filename, lines):
             file.write(line + "\n")
 
 
-# ---------------- TESTS FOR read_data ----------------#
+# ---------------- Test for read_data ----------------#
 
-# Reading a normal row from the CSV file
-def test_read_row():
+def test_read_data():
+    # A normal row should be read with the right types
     write_test_csv("test_input.csv", ["2026-11-18 08:00,Horse_A,0.75,true,true"])
     rows = analyze_activity.read_data("test_input.csv")
     os.remove("test_input.csv")
@@ -59,21 +59,16 @@ def test_read_row():
     assert rows[0]["feed_available"] == True
     assert rows[0]["baseline_period"] == True
 
-
-# Empty values in the CSV should become None
-def test_read_missing():
+    # Empty values should become None
     write_test_csv("test_input.csv", ["2026-11-18 08:00,Horse_A,,,"])
     rows = analyze_activity.read_data("test_input.csv")
     os.remove("test_input.csv")
 
-    # Empty values should become None
     assert rows[0]["feeding_activity_score"] is None
     assert rows[0]["feed_available"] is None
     assert rows[0]["baseline_period"] is None
 
-
-# Rows without a timestamp or horse_id should be skipped
-def test_read_skip():
+    # Rows without a timestamp or horse_id should be skipped
     lines = [
         ",Horse_A,0.5,true,false",
         "2026-11-18 08:00,,0.5,true,false",
@@ -87,33 +82,21 @@ def test_read_skip():
     assert len(rows) == 1
 
 
-# ---------------- TESTS FOR calculate_baselines ----------------#
+# ---------------- Test for calculate_baselines ----------------#
 
-# Baseline should be the average of the scores
-def test_baseline_avg():
+def test_calculate_baselines():
+    # Every horse should get its own baseline (average of its scores)
     rows = [
         make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True),
-        make_row("Horse_A", "2026-11-18 09:00", 0.6, True, True)
-    ]
-    baselines = analyze_activity.calculate_baselines(rows)
-    assert round(baselines["Horse_A"], 2) == 0.7
-
-
-# Every horse should get its own baseline
-def test_baseline_horses():
-    rows = [
-        make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True),
-        make_row("Horse_A", "2026-11-18 09:00", 0.8, True, True),
+        make_row("Horse_A", "2026-11-18 09:00", 0.6, True, True),
         make_row("Horse_B", "2026-11-18 08:00", 0.4, True, True),
         make_row("Horse_B", "2026-11-18 09:00", 0.4, True, True)
     ]
     baselines = analyze_activity.calculate_baselines(rows)
-    assert round(baselines["Horse_A"], 2) == 0.8
+    assert round(baselines["Horse_A"], 2) == 0.7
     assert round(baselines["Horse_B"], 2) == 0.4
 
-
-# Rows outside the baseline time window should not count
-def test_baseline_window():
+    # Rows outside the baseline time window should not count
     rows = [
         make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True),
         make_row("Horse_A", "2026-11-18 09:00", 0.8, True, True),
@@ -123,12 +106,10 @@ def test_baseline_window():
         make_row("Horse_A", "2026-11-18 11:00", 0.9, True, True)
     ]
     baselines = analyze_activity.calculate_baselines(rows)
-    # 0.57 is the average of the baseline scores (0.8, 0.8, 0.1) within the window (08:00 - 10:00)
+    # 0.57 is the average of (0.8, 0.8, 0.1)
     assert round(baselines["Horse_A"], 2) == 0.57
 
-
-# Missing scores should not count in the baseline
-def test_baseline_none():
+    # Missing scores should not count in the baseline
     rows = [
         make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True),
         make_row("Horse_A", "2026-11-18 08:30", None, True, True),
@@ -137,136 +118,94 @@ def test_baseline_none():
     baselines = analyze_activity.calculate_baselines(rows)
     assert round(baselines["Horse_A"], 2) == 0.7
 
-
-# Baseline should be removed if there are too few rows
-def test_baseline_few():
+    # Baseline should be removed if there are too few rows
     # Only one valid row, but MIN_BASELINE_ROWS is 2
     rows = [make_row("Horse_A", "2026-11-18 08:00", 0.8, True, True)]
     baselines = analyze_activity.calculate_baselines(rows)
     assert "Horse_A" not in baselines
 
 
-# ---------------- TESTS FOR find_episodes ----------------#
+# ---------------- Test for find_episodes ----------------#
 
-# Horse_A baseline is 0.8, so the low activity threshold is 0.4
-baselines = {"Horse_A": 0.8}
+def test_find_episodes():
+    # Horse_A baseline is 0.8, so the low activity threshold is 0.4
+    baselines = {"Horse_A": 0.8}
 
-
-# A long enough low activity period should be flagged
-def test_episode_found():
+    # A long enough low activity period should be flagged
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.8, 0.1, 0.1, 0.1, 0.8])
     episodes = analyze_activity.find_episodes(rows, baselines)
-
     assert len(episodes) == 1
     assert episodes[0]["start"] == "2026-11-18 11:00"
     assert episodes[0]["end"] == "2026-11-18 13:00"
     assert episodes[0]["duration_minutes"] == 120
 
-
-# Normal activity should not be flagged
-def test_episode_normal():
+    # Normal activity should not be flagged
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.8, 0.7, 0.9, 0.8])
-    episodes = analyze_activity.find_episodes(rows, baselines)
-    assert len(episodes) == 0
+    assert len(analyze_activity.find_episodes(rows, baselines)) == 0
 
-
-# An episode shorter than the minimum duration should not be flagged
-def test_episode_short():
-    # One low reading is only 0 minutes long
+    # An episode shorter than the minimum duration should not be flagged
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.8, 0.1, 0.8])
-    episodes = analyze_activity.find_episodes(rows, baselines)
-    assert len(episodes) == 0
+    assert len(analyze_activity.find_episodes(rows, baselines)) == 0
 
-
-# Low activity without feed should not be flagged
-def test_episode_nofeed():
+    # Low activity without feed should not be flagged
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.1, 0.1, 0.1, 0.1], feed=False)
-    episodes = analyze_activity.find_episodes(rows, baselines)
-    assert len(episodes) == 0
+    assert len(analyze_activity.find_episodes(rows, baselines)) == 0
 
-
-# A horse without a baseline should be skipped
-def test_episode_nobase():
+    # A horse without a baseline should be skipped
     rows = make_rows("Horse_X", "2026-11-18 10:00", [0.1, 0.1, 0.1])
-    episodes = analyze_activity.find_episodes(rows, baselines)
-    assert len(episodes) == 0
+    assert len(analyze_activity.find_episodes(rows, baselines)) == 0
 
-
-# One missing reading inside an episode should be ignored
-def test_gap_one():
-    # MAX_MISSING_ROWS is 1, so one missing reading is ignored
+    # One missing reading inside an episode should be ignored (MAX_MISSING_ROWS is 1)
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.1, None, 0.1, 0.1])
     episodes = analyze_activity.find_episodes(rows, baselines)
-
     assert len(episodes) == 1
     assert episodes[0]["duration_minutes"] == 180
 
-
-# Two missing readings in a row should split the episode in two
-def test_gap_two():
+    # Two missing readings in a row should split the episode in two
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.1, 0.1, None, None, 0.1, 0.1])
     episodes = analyze_activity.find_episodes(rows, baselines)
-
     assert len(episodes) == 2
     assert episodes[0]["end"] == "2026-11-18 11:00"
     assert episodes[1]["start"] == "2026-11-18 14:00"
 
-
-# A normal reading should end the current episode
-def test_episode_end():
+    # A normal reading should end the current episode
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.1, 0.1, 0.8, 0.1, 0.1])
-    episodes = analyze_activity.find_episodes(rows, baselines)
-    assert len(episodes) == 2
+    assert len(analyze_activity.find_episodes(rows, baselines)) == 2
 
-
-# Rows in the wrong time order should still work
-def test_unsorted():
+    # Rows in the wrong time order should still work
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.1, 0.1, 0.1])
     rows.reverse()
     episodes = analyze_activity.find_episodes(rows, baselines)
-
     assert len(episodes) == 1
     assert episodes[0]["start"] == "2026-11-18 10:00"
 
-
-# Every horse should use its own threshold
-def test_threshold():
-    # Same scores for both horses, but Horse_B has a much lower baseline
+    # Every horse should use its own threshold
     two_baselines = {"Horse_A": 0.8, "Horse_B": 0.2}
     rows = make_rows("Horse_A", "2026-11-18 10:00", [0.3, 0.3, 0.3])
     rows = rows + make_rows("Horse_B", "2026-11-18 10:00", [0.3, 0.3, 0.3])
     episodes = analyze_activity.find_episodes(rows, two_baselines)
-
     # Only Horse_A is below its threshold (0.4), Horse_B threshold is 0.1
     assert len(episodes) == 1
     assert episodes[0]["horse_id"] == "Horse_A"
 
 
-# ---------------- TESTS FOR save_episode ----------------#
+# ---------------- Test for save_episode / save_results ----------------#
 
-# An episode that is long enough should be saved
-def test_save_long():
+def test_save_episode_and_results():
+    # An episode that is long enough should be saved
     episode = make_rows("Horse_A", "2026-11-18 10:00", [0.1, 0.1])
     flagged_episodes = []
     analyze_activity.save_episode(episode, "Horse_A", flagged_episodes)
-
     assert len(flagged_episodes) == 1
     assert flagged_episodes[0]["duration_minutes"] == 60
 
-
-# An episode that is too short should not be saved
-def test_save_short():
+    # An episode that is too short should not be saved
     episode = make_rows("Horse_A", "2026-11-18 10:00", [0.1])
     flagged_episodes = []
     analyze_activity.save_episode(episode, "Horse_A", flagged_episodes)
-
     assert len(flagged_episodes) == 0
 
-
-# ---------------- TESTS FOR save_results ----------------#
-
-# The output CSV should have a header and the episode rows
-def test_csv_output():
+    # The output CSV should have a header and the episode rows
     episodes = [{
         "horse_id": "Horse_A",
         "start": "2026-11-18 10:00",

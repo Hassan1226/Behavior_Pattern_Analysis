@@ -23,13 +23,14 @@ The main objective is to demonstrate how individual behaviour patterns and envir
 ## 2. Project Structure
 
 ```text
-Behaviour_Pattern_analysis/
+Behavior_Pattern_Analysis/
 │
 ├── Code/
 │   ├── analyze_activity.py
 │   ├── dummy_data_generator.py
 │   ├── plot.py
-│   └── delete_csv.py
+│   ├── delete_csv.py
+│   └── test_analyze_activity.py
 │
 ├── Csv_Files/
 │   ├── dummy_data.csv
@@ -41,15 +42,15 @@ Behaviour_Pattern_analysis/
 │   └── missing_data_flow.png
 │
 ├── Test/
-│   ├── Test_analyize_activity.py
 │   └── test_report.html
 │
 ├── Plots/
 │   └── activity_plot.png
 │
 ├── .gitignore
-├── Requirement.txt
+├── requirement.txt
 └── README.md
+
 ```
 
 ### Main Components
@@ -125,7 +126,7 @@ The plot provides a visual representation of activity scores and highlighted low
 Execute the test suite:
 
 ```bash
-pytest Test/Test_analyize_activity.py
+pytest Code/Test_analyize_activity.py
 ```
 
 The tests check the analysis functions and verify expected behaviour.
@@ -135,7 +136,8 @@ If the test file is renamed to `test_analyze_activity.py`, use that filename in 
 ### Step 5: Generate an HTML Test Report (Optional)
 
 ```bash
-pytest Test/Test_analyize_activity.py --html=Test/test_report.html --self-contained-html
+cd Code
+pytest Test_analyize_activity.py --html=Test/test_report.html --self-contained-html
 ```
 
 This generates an HTML report showing which tests passed or failed.

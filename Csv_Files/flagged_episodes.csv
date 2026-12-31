@@ -1,0 +1,4 @@
+horse_id,start,end,duration_minutes,reason
+Horse_C,2026-11-18 23:00,2026-11-19 02:00,180,Low activity while feed was available
+Horse_B,2026-11-18 12:00,2026-11-18 16:00,240,Low activity while feed was available
+Horse_D,2026-11-19 12:00,2026-11-19 15:00,180,Low activity while feed was available
